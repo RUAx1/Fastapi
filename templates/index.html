@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>购物清单管理台</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --line: #d9e2ec;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 32%),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card,
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(217, 226, 236, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .stat-card {
+      padding: 18px 20px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .panel-subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: var(--panel-soft);
+    }
+
+    .field input:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.15);
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e7eef5;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #dae5ef;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.18);
+      color: var(--danger-dark);
+    }
+
+    .message {
+      min-height: 24px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-info h2 {
+      margin-bottom: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tbody tr:hover {
+      background: #f9fbfc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--primary-dark);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 1120px);
+        margin: 20px auto;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row,
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <h1>购物清单管理台</h1>
+        <p>用更清晰的表格方式查看商品、数量和操作状态。</p>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">商品种类</div>
+        <div class="stat-value" id="itemCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">商品总数量</div>
+        <div class="stat-value" id="totalQuantity">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最近状态</div>
+        <div class="stat-value" id="statusText" style="font-size: 18px;">等待操作</div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <h2>添加商品</h2>
+        <p class="panel-subtitle">录入商品名称和数量，提交后会自动刷新右侧表格。</p>
+
+        <div class="field">
+          <label for="itemName">商品名称</label>
+          <input id="itemName" type="text" placeholder="比如 apple" />
+        </div>
+
+        <div class="field">
+          <label for="quantity">商品数量</label>
+          <input id="quantity" type="number" placeholder="比如 2" />
+        </div>
+
+        <div class="button-row">
+          <button class="btn-primary" onclick="addItem()">添加商品</button>
+          <button class="btn-secondary" onclick="loadItems()">刷新表格</button>
+        </div>
+
+        <div class="message" id="message">你可以先新增一条商品记录。</div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="toolbar-info">
+            <h2>商品列表</h2>
+            <p class="panel-subtitle">表格视图更适合做日常查看和管理。</p>
+          </div>
+          <button class="btn-secondary" onclick="loadItems()">重新加载</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>商品名称</th>
+                <th>数量</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="itemTableBody">
+              <tr>
+                <td colspan="5" class="empty-state">正在加载数据...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function setMessage(text) {
+      document.getElementById("message").textContent = text;
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function renderTable(items) {
+      const tableBody = document.getElementById("itemTableBody");
+      const itemValues = Object.values(items || {});
+
+      document.getElementById("itemCount").textContent = itemValues.length;
+      document.getElementById("totalQuantity").textContent = itemValues.reduce(
+        (sum, item) => sum + Number(item.quantity || 0),
+        0
+      );
+
+      if (itemValues.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">当前还没有商品，先在左侧添加一条记录吧。</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = itemValues
+        .sort((a, b) => a.item_id - b.item_id)
+        .map((item) => `
+          <tr>
+            <td>#${item.item_id}</td>
+            <td>
+              <strong>${item.item_name}</strong>
+            </td>
+            <td>${item.quantity}</td>
+            <td><span class="badge">库存正常</span></td>
+            <td>
+              <button class="btn-danger" onclick="deleteItem(${item.item_id})">删除</button>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    async function addItem() {
+      const itemNameInput = document.getElementById("itemName");
+      const quantityInput = document.getElementById("quantity");
+      const itemName = itemNameInput.value.trim();
+      const quantity = quantityInput.value.trim();
+
+      if (!itemName || !quantity) {
+        setMessage("请输入完整的商品名称和数量");
+        return;
+      }
+
+      try {
+        const response = await fetch(`/items/${itemName}/${quantity}`, {
+          method: "POST"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          setMessage(data.detail || "添加失败");
+          return;
+        }
+
+        itemNameInput.value = "";
+        quantityInput.value = "";
+        setMessage(`已添加 ${data.item.item_name}，当前数量 ${data.item.quantity}`);
+        await loadItems();
+      } catch (error) {
+        setMessage("请求失败，请检查后端服务是否正常运行");
+      }
+    }
+
+    async function loadItems() {
+      try {
+        const response = await fetch("/items");
+        const data = await response.json();
+
+        if (!response.ok) {
+          setMessage(data.detail || "加载列表失败");
+          return;
+        }
+
+        renderTable(data.items);
+
+        if (!data.items || Object.keys(data.items).length === 0) {
+          setMessage("列表为空");
+          return;
+        }
+
+        setMessage("列表已刷新");
+      } catch (error) {
+        document.getElementById("itemTableBody").innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">加载失败，请检查服务是否正常运行。</td>
+          </tr>
+        `;
+        document.getElementById("itemCount").textContent = "0";
+        document.getElementById("totalQuantity").textContent = "0";
+        setMessage("无法连接到后端服务");
+      }
+    }
+
+    async function deleteItem(itemId) {
+      try {
+        const response = await fetch(`/items/${itemId}`, {
+          method: "DELETE"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          setMessage(data.detail || "删除失败");
+          return;
+        }
+
+        setMessage(data.result || `已删除 ID 为 ${itemId} 的商品`);
+        await loadItems();
+      } catch (error) {
+        setMessage("删除请求失败");
+      }
+    }
+
+    window.onload = loadItems;
+  </script>
+</body>
+</html>
